@@ -19,7 +19,7 @@ const ProductContent = ({ params }) => {
   }
 
   return (
-    <div className='grid grid-cols-2 px-20 pt-32 bg-white'>
+    <div className='grid grid-cols-1 md:grid-cols-2 px-8 md:px-20 pt-28 md:pt-32 bg-white gap-5'>
         <div>
             <ProductImages product={product}/>
         </div>

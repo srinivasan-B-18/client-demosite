@@ -9,7 +9,7 @@ const CartContent = () => {
     const { products } = useAppContext();
 
   return products ? (
-    <div className='grid grid-cols-6 min-h-screen bg-white text-black pt-32 p-10 gap-10'>
+    <div className='flex flex-col md:grid grid-cols-6 min-h-screen bg-white text-black pt-28 md:pt-32 p-10 gap-10'>
         <div className='col-span-4 flex flex-col gap-4'>
         {
             products.map((product,index) => {

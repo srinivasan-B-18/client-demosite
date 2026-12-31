@@ -4,12 +4,14 @@
 import Image from 'next/image'
 import React from 'react'
 import { FaIndianRupeeSign } from 'react-icons/fa6'
-import { FiShoppingBag, FiArrowUpRight } from 'react-icons/fi'
+import { FiArrowUpRight } from 'react-icons/fi'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { BsEye } from 'react-icons/bs'
 
 const ProductCard = ({ product }) => {
+  const price = product?.sizes?.[0]?.price
+  const oldPrice = product?.sizes?.[0]?.oldPrice
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -17,69 +19,85 @@ const ProductCard = ({ product }) => {
       viewport={{ once: true }}
       whileHover={{ y: -5 }}
       transition={{ duration: 0.3 }}
-      className="group bg-white rounded-2xl border border-gray-100 p-2 shadow-sm hover:shadow-xl hover:shadow-black/5 transition-shadow duration-300"
+      className="group overflow-hidden rounded-xl sm:rounded-2xl border border-gray-200/80 bg-white p-2 sm:p-2.5 shadow-sm hover:border-orange-200 hover:shadow-xl hover:shadow-black/5 transition-all duration-300"
     >
-      <div className="relative overflow-hidden rounded-xl bg-gray-100">
-        <Image
-          src={product?.images?.[0]}
-          alt={product?.name || 'Product'}
-          width={500}
-          height={400}
-          className="w-full h-[260px] sm:h-[280px] object-cover group-hover:scale-105 transition-transform duration-700"
-        />
 
-        <span className="absolute top-3 left-3 px-3 py-1.5 rounded-md bg-white text-gray-900 text-[10px] font-bold uppercase tracking-wider shadow-sm">
+      {/* Product Image */}
+      <Link
+        href={`/product/${product?.id}`}
+        className="relative block overflow-hidden rounded-lg sm:rounded-xl bg-[#f5f4f1]"
+      >
+        <div className="relative aspect-[1/1] sm:aspect-[4/4.2] overflow-hidden">
+          {product?.images?.[0] && (
+            <Image
+              src={product.images[0]}
+              alt={product?.name || 'Product'}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          )}
+        </div>
+
+        {/* Category */}
+        <span className="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[85%] truncate rounded-md bg-white/95 px-2 py-1 sm:px-3 sm:py-1.5 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-gray-800 shadow-sm">
           {product?.category}
         </span>
 
-        <Link href={`/product/${product.id}`} className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white text-black flex items-center justify-center shadow-md opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-          <FiArrowUpRight size={19} />
-        </Link>
-      </div>
+        {/* View Icon */}
+        <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white text-gray-900 shadow-md transition-all duration-300 group-hover:bg-orange-500 group-hover:text-white">
+          <FiArrowUpRight size={17} />
+        </span>
 
-      <div className="px-2 pt-4 pb-2">
-            <h2 className="text-base font-bold text-gray-900 truncate">
-              {product?.name}
-            </h2>
+      </Link>
 
-        <div className="flex items-center justify-between mt-4">
-          <div>
-            <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
-              Starting from
-            </p>
-            <p className="flex items-center text-xl font-extrabold text-gray-900 mt-0.5">
-              <FaIndianRupeeSign size={15} />
-              {product?.sizes?.[0]?.price}
-            </p>
-          </div>
+      {/* Product Information */}
+      <div className="px-1 pt-3 sm:px-2 sm:pt-4 pb-1 sm:pb-2">
 
-          <span className="text-[10px] font-semibold text-green-700 bg-green-50 px-2.5 py-1 rounded-full">
-            In Stock
-          </span>
+        <div className="min-h-[36px] sm:min-h-[44px]">
+          <h2 className="text-xs sm:text-base font-bold leading-snug text-gray-900 line-clamp-2">
+            {product?.name}
+          </h2>
         </div>
 
-        {/* <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">
-            Available Sizes
-          </p>
+        {/* Price and Stock */}
+        <div className="mt-2 sm:mt-4 flex items-end justify-between gap-1">
 
-          <div className="flex flex-wrap gap-2">
-            {product?.sizes?.map((size, index) => (
-              <span
-                key={index}
-                className="min-w-11 px-3 py-1.5 text-center text-[11px] font-semibold border border-gray-200 rounded-md text-gray-600 hover:border-black hover:bg-black hover:text-white transition-all cursor-pointer"
-              >
-                {size.label}
-              </span>
-            ))}
+          <div className="min-w-0">
+            <p className="text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+              Starting from
+            </p>
+
+            <p className="mt-0.5 flex items-center text-base sm:text-xl font-extrabold tracking-tight text-gray-900">
+              <FaIndianRupeeSign size={11} className="sm:hidden" />
+              <FaIndianRupeeSign size={14} className="hidden sm:block" />
+              {Number(price || 0).toLocaleString('en-IN')}
+            </p>
+
+            {oldPrice > price && (
+              <p className="text-[9px] sm:text-xs text-gray-400 line-through">
+                ₹{Number(oldPrice).toLocaleString('en-IN')}
+              </p>
+            )}
           </div>
-        </div> */}
 
-        <button className="mt-5 w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-black text-white text-[11px] font-medium uppercase tracking-wider hover:bg-orange-600 transition-colors duration-300">
-          <FiArrowUpRight size={16} />
-          View product
-        </button>
+          <span className="mb-1 shrink-0 rounded-full bg-emerald-50 px-1.5 py-1 sm:px-2.5 text-[8px] sm:text-[9px] font-bold text-emerald-700">
+            In Stock
+          </span>
+
+        </div>
+
+        {/* View Product */}
+        <Link
+          href={`/product/${product?.id}`}
+          className="mt-3 sm:mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gray-950 py-2.5 sm:py-3 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-white transition-all duration-300 hover:bg-orange-600"
+        >
+          <span>View Product</span>
+          <FiArrowUpRight size={14} />
+        </Link>
+
       </div>
+
     </motion.div>
   )
 }

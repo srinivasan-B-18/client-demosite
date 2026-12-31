@@ -11,7 +11,7 @@ const Page = () => {
   const { products } = useAppContext()
 
   return products ? (
-    <main className="min-h-screen bg-[#F8F8F6] text-black pt-28">
+    <main className="min-h-screen bg-[#F8F8F6] text-black pt-17 md:pt-28">
 
       {/* Hero Section */}
       <section className="px-5 md:px-12 lg:px-20 pt-10 pb-12">
@@ -66,7 +66,7 @@ const Page = () => {
           </div>
 
           {/* Product Grid */}
-          <div className="grid grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
 
             {products.map((item) => (
               <ProductCard product={item} key={item.id} />
