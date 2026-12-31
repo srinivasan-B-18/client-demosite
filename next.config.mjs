@@ -1,6 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'fywxiidnxsdkrvegtmgc.supabase.co',
+        port: '',
+        pathname: '/storage/v1/object/public/**',
+        search: '',
+      },
+    ],
+  },
   experimental: {
     agentFeedback: true,
   },
@@ -9,12 +19,12 @@ const nextConfig = {
   reactCompiler: true,
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+        as: '*.css',
       },
     },
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig

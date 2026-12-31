@@ -1,67 +1,18 @@
-
 'use client'
-
-import { useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
-  FiShoppingBag,
-  FiZap,
   FiArrowUpRight,
-  FiCheck,
 } from 'react-icons/fi'
 import { useAppContext } from '@/context/AppContext'
-import { products } from '@/data/data'
+import ProductCard from '../product/ProductCard'
 
 const BestSeller = () => {
-  const { addToCart } = useAppContext()
-  const [addedProducts, setAddedProducts] = useState([])
 
-  const handleAddToCart = (product) => {
-    addToCart(
-      {
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.image,
-        category: product.category,
-      },
-      product.size,
-      1
-    )
-
-    setAddedProducts((previous) => [...previous, product.id])
-
-    setTimeout(() => {
-      setAddedProducts((previous) =>
-        previous.filter((id) => id !== product.id)
-      )
-    }, 1500)
-  }
-
-const quickOrder = (product) => {
-  const phoneNumber = '918838694221'
-
-  const message = `Hello PROFUEL!
-
-I would like to place an order.
-
-Product: ${product.name}
-Size: ${product.size || 'Default Size'}
-Quantity: 1
-Price: ${product.price}
-
-Please confirm the availability and delivery details.
-
-Thank you!`
-
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
-
-  window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
-}
+  const { products } = useAppContext();
 
   return (
+    products?.length > 0 ? 
     <section className="bg-white px-3 py-14 sm:px-6 sm:py-16 md:py-24">
       <div className="mx-auto max-w-7xl">
 
@@ -103,104 +54,13 @@ Thank you!`
         </motion.div>
 
         <div className="grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-4">
-          {products.map((product, index) => {
-            const isAdded = addedProducts.includes(product.id)
-
-            return (
-              <motion.article
-                key={product.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: 0.6,
-                  delay: index * 0.1,
-                }}
-                whileHover={{ y: -5 }}
-                className="group min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white shadow-[0_5px_20px_rgba(0,0,0,0.035)] transition-shadow duration-500 hover:shadow-[0_12px_30px_rgba(0,0,0,0.10)] sm:rounded-xl"
-              >
-                <div className={`relative m-1.5 overflow-hidden rounded-md sm:m-2 sm:rounded-lg ${product.color}`}>
-                  <div className="relative aspect-[4/4.5] overflow-hidden">
-                    <motion.div
-                      className="absolute inset-0"
-                      whileHover={{ scale: 1.08 }}
-                      transition={{ duration: 0.6 }}
-                    >
-                      <Image
-                        src={product.image}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover"
-                      />
-                    </motion.div>
-
-                    <span className="absolute left-1.5 top-1.5 z-10 bg-black/80 px-1.5 py-1 text-[6px] font-bold tracking-wide text-white sm:left-3 sm:top-3 sm:px-2.5 sm:py-2 sm:text-[9px] sm:tracking-widest">
-                      {product.subtitle}
-                    </span>
-
-                    <Link
-                      href={`/product/${product.id}`}
-                      aria-label={`View ${product.name}`}
-                      className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-black shadow-sm transition-all hover:bg-[#FF7518] sm:right-3 sm:top-3 sm:h-8 sm:w-8"
-                    >
-                      <FiArrowUpRight size={13} className="sm:h-4 sm:w-4" />
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="px-2 pb-2.5 pt-1 sm:px-5 sm:pb-5 sm:pt-2">
-                  <p className="mb-1.5 text-[7px] font-bold tracking-[1px] text-[#FF7518] sm:mb-2 sm:text-[9px] sm:tracking-[2px]">
-                    {product.category}
-                  </p>
-
-                  <h3 className="min-h-8 text-[11px] font-bold leading-4 text-[#101010] transition-colors group-hover:text-[#FF7518] sm:min-h-0 sm:text-base sm:leading-normal">
-                    {product.name}
-                  </h3>
-
-                  <p className="mt-1 line-clamp-1 text-[8px] text-black/40 sm:text-[10px]">
-                    {product.subtitle}
-                  </p>
-
-                  <div className="mt-2 sm:mt-4">
-                    <span className="text-sm font-extrabold text-[#101010] sm:text-lg">
-                      {product.price}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-2 gap-1 sm:mt-5 sm:gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleAddToCart(product)}
-                      className={`flex min-w-0 items-center justify-center gap-1 rounded-md px-1 py-2.5 text-[7px] font-bold uppercase tracking-tight text-white transition-all sm:gap-1.5 sm:px-2 sm:py-3 sm:text-[10px] sm:tracking-wide ${
-                        isAdded
-                          ? 'bg-green-600'
-                          : 'bg-[#101010] hover:bg-[#FF7518] hover:text-black'
-                      }`}
-                    >
-                      {isAdded ? (
-                        <FiCheck className="shrink-0" size={12} />
-                      ) : (
-                        <FiShoppingBag className="shrink-0" size={11} />
-                      )}
-                      <span className="truncate">
-                        {isAdded ? 'Added' : 'Add to Cart'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => quickOrder(product)}
-                      className="flex min-w-0 items-center justify-center gap-1 rounded-md border border-black bg-white px-1 py-2.5 text-[7px] font-bold uppercase tracking-tight text-black transition-all hover:border-[#FF7518] hover:bg-[#FF7518] sm:gap-1.5 sm:px-2 sm:py-3 sm:text-[10px] sm:tracking-wide"
-                    >
-                      <FiZap className="shrink-0" size={11} />
-                      <span className="truncate">Quick Order</span>
-                    </button>
-                  </div>
-                </div>
-              </motion.article>
-            )
-          })}
+          {
+            products.map((product,index) => {
+              return(
+                <ProductCard product={product} key={index}/>
+              )
+            })
+          }
         </div>
 
         <motion.div
@@ -229,7 +89,7 @@ Thank you!`
         </motion.div>
 
       </div>
-    </section>
+    </section> : <h1>No BestSellers</h1>
   )
 }
 

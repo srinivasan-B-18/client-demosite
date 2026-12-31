@@ -2,276 +2,188 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useRouter } from 'next/navigation'
 import {
-  FiHeart,
+  FiShoppingCart,
+  FiZap,
   FiMinus,
   FiPlus,
+  FiStar,
   FiTruck,
   FiShield,
-  FiRefreshCw,
-  FiMessageCircle,
-  FiCheck,
+  FiRefreshCw
 } from 'react-icons/fi'
-import { BiShoppingBag } from 'react-icons/bi'
-import { useAppContext } from '@/context/AppContext'
 
-const ProductInformation = () => {
-  const [selectedSize, setSelectedSize] = useState('2 KG')
+const ProductInformation = ({ product }) => {
+  const router = useRouter()
+
   const [quantity, setQuantity] = useState(1)
-  const [isAdded, setIsAdded] = useState(false)
-
-  const {
-    addToCart,
-    addToWishlist,
-    removeFromWishlist,
-    isWishlisted,
-  } = useAppContext()
-
-  const product = {
-    id: 1,
-    name: 'Premium Whey Protein',
-    category: 'Protein Supplement',
-    image: null,
-  }
-
-  const sizes = [
-    { label: '1 KG', price: 1499 },
-    { label: '2 KG', price: 2499 },
-    { label: '4 KG', price: 4499 },
-  ]
-
-  const selectedProduct = sizes.find(
-    (size) => size.label === selectedSize
+  const [selectedSize, setSelectedSize] = useState(
+    product?.sizes?.[0] || null
   )
 
-  const originalPrice = Math.round(selectedProduct.price * 1.2)
-  const wishlisted = isWishlisted(product.id)
+  if (!product) return null
+
+  const currentPrice = Number(selectedSize?.price ?? product.price ?? 0)
+  const originalPrice = Number(
+    selectedSize?.originalPrice ?? product.originalPrice ?? 0
+  )
+
+  const discount = originalPrice > currentPrice
+    ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
+    : 0
 
   const handleAddToCart = () => {
-    addToCart(
-      {
-        ...product,
-        price: selectedProduct.price,
-      },
-      selectedSize,
-      quantity
-    )
-
-    setIsAdded(true)
-
-    setTimeout(() => {
-      setIsAdded(false)
-    }, 1500)
+    addToCart(product.id, selectedSize, quantity)
   }
 
-  const handleWishlist = () => {
-    if (wishlisted) {
-      removeFromWishlist(product.id)
-    } else {
-      addToWishlist(product)
-    }
-  }
-
-  const handleWhatsAppOrder = () => {
-    const phoneNumber = '918838694221'
-
-    const message = `Hello PROFUEL! I want to place an order.
-
-Product: ${product.name}
-Size: ${selectedSize}
-Quantity: ${quantity}
-Price: ₹${(selectedProduct.price * quantity).toLocaleString('en-IN')}
-
-Please share the ordering details.`
-
-    window.open(
-      `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`,
-      '_blank',
-      'noopener,noreferrer'
-    )
+  const handleBuyNow = () => {
+    addToCart(product.id, selectedSize, quantity)
+    router.push('/cart')
   }
 
   return (
-    <div className="w-full max-w-lg text-[#171717]">
-      <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF7518] mb-3">
-        <span>PROFUEL</span>
-        <span className="text-gray-300">/</span>
-        <span className="text-gray-400">Sports Nutrition</span>
-      </div>
+    <div className="w-full pb-10">
 
-      <div className="mb-4">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="text-[28px] sm:text-[34px] font-extrabold uppercase tracking-tight leading-[1.1]">
-            Premium Whey <span className="text-[#FF7518]">Protein</span>
-          </h1>
+      <div className="flex items-center gap-2">
+        <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FF7518]">
+          {product.category || 'Sports Nutrition'}
+        </span>
 
-          <button
-            onClick={handleWishlist}
-            aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-            className={`shrink-0 w-10 h-10 rounded-full border flex items-center justify-center transition-all ${
-              wishlisted
-                ? 'bg-[#FFF1E8] border-[#FF7518] text-[#FF7518]'
-                : 'border-gray-200 text-gray-500 hover:border-[#FF7518] hover:text-[#FF7518]'
-            }`}
-          >
-            <FiHeart
-              size={18}
-              className={wishlisted ? 'fill-current' : ''}
-            />
-          </button>
-        </div>
-
-        <p className="text-gray-500 text-xs leading-6 mt-3 max-w-md">
-          Fuel your performance with premium quality whey protein.
-          Designed to support muscle recovery, strength and everyday fitness.
-        </p>
-      </div>
-
-      <div className="flex items-center gap-2.5 mb-4">
-        <span className="text-[10px] font-semibold text-green-600">
+        <span className="text-xs font-semibold text-green-600">
           In Stock
         </span>
       </div>
 
-      <div className="border-y border-gray-200 py-4 mb-5">
-        <div className="flex items-center gap-3 flex-wrap">
-          <span className="text-2xl font-extrabold">
-            ₹{selectedProduct.price.toLocaleString('en-IN')}
-          </span>
+      <h1 className="mt-5 text-3xl font-bold tracking-tight text-[#171717] sm:text-4xl lg:text-5xl">
+        {product.name}
+      </h1>
 
-          <span className="text-sm text-gray-400 line-through">
-            ₹{originalPrice.toLocaleString('en-IN')}
-          </span>
+      <div className="mt-3 border-t border-gray-100" />
 
-          <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1 rounded">
-            SAVE {Math.round((1 - selectedProduct.price / originalPrice) * 100)}%
-          </span>
+      <div>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-3xl font-extrabold text-[#171717]">
+            ₹{currentPrice.toLocaleString('en-IN')}
+          </h2>
+
+          {originalPrice > currentPrice && (
+            <>
+              <span className="text-lg text-gray-400 line-through">
+                ₹{originalPrice.toLocaleString('en-IN')}
+              </span>
+
+              <span className="rounded-md bg-orange-50 px-2 py-1 text-xs font-bold text-[#FF7518]">
+                {discount}% OFF
+              </span>
+            </>
+          )}
         </div>
 
-        <p className="text-[10px] text-gray-400 mt-1.5">
-          Inclusive of all applicable taxes
+        <p className="mt-2 text-xs text-gray-400">
+          Inclusive of all taxes
         </p>
       </div>
 
-      <div className="mb-5">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider">
-            Select Size
-          </h3>
+      <p className="mt-6 text-sm leading-7 text-gray-500">
+        {product.description || 'Premium sports nutrition designed to support your fitness journey and performance.'}
+      </p>
 
-          <span className="text-[10px] text-gray-400">
-            Selected:{' '}
-            <span className="font-bold text-black">{selectedSize}</span>
-          </span>
+      {product.sizes?.length > 0 && (
+        <div className="mt-8">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#171717]">
+              Select Weight
+            </h3>
+
+            <span className="text-xs text-gray-400">
+              {selectedSize?.label || selectedSize?.size}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            {product.sizes.map((size, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => setSelectedSize(size)}
+                className={`rounded-xl border p-3 text-center transition-all ${
+                  selectedSize === size
+                    ? 'border-[#FF7518] bg-orange-50'
+                    : 'border-gray-200 hover:border-gray-400'
+                }`}
+              >
+                <span className="block text-sm font-bold text-[#171717]">
+                  {size.label || size.size}
+                </span>
+
+                <span className="mt-1 block text-xs text-gray-500">
+                  ₹{Number(size.price).toLocaleString('en-IN')}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
+      )}
 
-        <div className="grid grid-cols-3 gap-2">
-          {sizes.map((size) => (
-            <button
-              key={size.label}
-              onClick={() => setSelectedSize(size.label)}
-              className={`py-3 px-2 rounded-lg border transition-all ${
-                selectedSize === size.label
-                  ? 'border-[#FF7518] bg-[#FFF7F1] text-[#171717]'
-                  : 'border-gray-200 bg-white text-gray-500 hover:border-[#FF7518]'
-              }`}
-            >
-              <span className="block text-xs font-bold">
-                {size.label}
-              </span>
-
-              <span className="block text-[10px] text-gray-500 mt-1">
-                ₹{size.price.toLocaleString('en-IN')}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between mb-5">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider">
-          Quantity
-        </h3>
-
-        <div className="flex items-center h-9 border border-gray-200 rounded-lg overflow-hidden">
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <div className="flex h-12 items-center rounded-lg border border-gray-200">
           <button
-            onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-            className="px-3 h-full text-gray-500 hover:text-[#FF7518] hover:bg-[#FFF1E8]"
-            aria-label="Decrease quantity"
+            type="button"
+            className="px-4 text-gray-500 disabled:opacity-30"
           >
-            <FiMinus size={12} />
+            <FiMinus />
           </button>
 
-          <span className="w-8 text-center text-xs font-bold">
-            {quantity}
+          <span className="min-w-8 text-gray-600 text-center text-sm font-bold">
+            1
           </span>
 
           <button
-            onClick={() => setQuantity((prev) => prev + 1)}
-            className="px-3 h-full text-gray-500 hover:text-[#FF7518] hover:bg-[#FFF1E8]"
-            aria-label="Increase quantity"
+            type="button"
+            className="px-4 text-gray-500"
           >
-            <FiPlus size={12} />
+            <FiPlus />
           </button>
         </div>
-      </div>
 
-      <div className="text-xs text-gray-500 mb-4">
-        Total: <span className="font-extrabold text-black">₹{(selectedProduct.price * quantity).toLocaleString('en-IN')}</span>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5 mb-6">
-        <motion.button
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={handleWhatsAppOrder}
-          className="flex-1 flex items-center justify-center gap-2 bg-[#FF7518] hover:bg-[#E96812] text-white text-[11px] font-bold uppercase tracking-wider py-3.5 px-3 rounded-lg transition-colors"
+        <button
+          type="button"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#171717] px-5 text-sm font-bold text-white transition hover:bg-[#333]"
         >
-          <FiMessageCircle size={16} />
-          Quick Order
-        </motion.button>
-
-        <motion.button
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={handleAddToCart}
-          className={`flex-1 flex items-center justify-center gap-2 text-white text-[11px] font-bold uppercase tracking-wider py-3.5 px-3 rounded-lg transition-colors ${
-            isAdded
-              ? 'bg-green-600'
-              : 'bg-black hover:bg-[#FF7518]'
-          }`}
-        >
-          {isAdded ? <FiCheck size={16} /> : <BiShoppingBag size={16} />}
-          {isAdded ? 'Added' : 'Add To Cart'}
-        </motion.button>
+          <FiShoppingCart size={17} />
+          Add To Cart
+        </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 border-t border-gray-200 pt-5">
-        <div className="flex items-center gap-2">
-          <FiTruck className="text-[#FF7518] shrink-0" size={16} />
-          <div>
-            <p className="text-[9px] font-bold">Fast Delivery</p>
-            <p className="text-[9px] text-gray-400 mt-0.5">Across India</p>
-          </div>
-        </div>
+      <button
+        type="button"
+        className="mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-lg bg-[#FF7518] px-5 text-sm font-bold text-white transition hover:bg-[#e85e08]"
+      >
+        <FiZap size={17} />
+        Buy Now
+      </button>
 
-        <div className="flex items-center gap-2">
-          <FiShield className="text-[#FF7518] shrink-0" size={16} />
-          <div>
-            <p className="text-[9px] font-bold">Quality Assured</p>
-            <p className="text-[9px] text-gray-400 mt-0.5">Quality checked</p>
-          </div>
-        </div>
+      <div className="my-8 border-t border-gray-100" />
 
-        <div className="flex items-center gap-2">
-          <FiRefreshCw className="text-[#FF7518] shrink-0" size={16} />
-          <div>
-            <p className="text-[9px] font-bold">Easy Support</p>
-            <p className="text-[9px] text-gray-400 mt-0.5">Customer care</p>
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { icon: FiTruck, title: 'Fast Delivery', subtitle: 'Quick shipping' },
+          { icon: FiShield, title: 'Secure Payment', subtitle: 'Safe checkout' },
+          { icon: FiRefreshCw, title: 'Easy Support', subtitle: 'We are here' },
+        ].map(({ icon: Icon, title, subtitle }) => (
+          <div key={title} className="text-center">
+            <Icon className="mx-auto text-[#FF7518]" size={21} />
+            <p className="mt-2 text-[10px] font-bold text-[#171717] sm:text-xs">
+              {title}
+            </p>
+            <p className="mt-1 text-[9px] text-gray-400">
+              {subtitle}
+            </p>
           </div>
-        </div>
+        ))}
       </div>
+
     </div>
   )
 }
