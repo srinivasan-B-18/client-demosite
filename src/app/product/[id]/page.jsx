@@ -3,7 +3,7 @@ import ProductContent from '@/components/product/ProductContent'
 
 const Page = ({ params }) => {
   return (
-    <Suspense fallback={<div>Loading product...</div>}>
+    <Suspense>
       <ProductContent params={params} />
     </Suspense>
   )
