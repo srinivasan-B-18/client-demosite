@@ -26,7 +26,7 @@ const NavbarContent = () => {
 
   const { cartItems } = useAppContext();
 
-  const cartCount = cartItems.length;
+  const cartCount = cartItems?.length;
 
   const isActive = (href) => {
     if (href === '/') return pathname === '/'
