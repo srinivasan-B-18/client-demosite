@@ -10,8 +10,7 @@ import {
   FiArrowUpRight,
   FiMenu,
   FiX,
-  FiShoppingBag,
-  FiCheck
+  FiShoppingBag
 } from 'react-icons/fi'
 import { useAppContext } from '@/context/AppContext'
 
@@ -89,13 +88,12 @@ const NavbarContent = () => {
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5">
-            <Link
-              href="/search"
+            <button
               aria-label="Search"
               className="text-white/60 transition-colors hover:text-[#FF7518]"
             >
               <FiSearch size={19} />
-            </Link>
+            </button>
 
             <Link
               href="/cart"
