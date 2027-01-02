@@ -1,3 +1,4 @@
+
 'use client'
 
 import { Suspense, useState } from 'react'
@@ -24,9 +25,14 @@ const NavbarContent = () => {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
 
-  const { cartItems } = useAppContext();
+  const { cartItems } = useAppContext()
 
-  const cartCount = cartItems?.length;
+  const cartCount = Array.isArray(cartItems)
+    ? cartItems.reduce(
+        (total, item) => total + (Number(item.quantity) || 1),
+        0
+      )
+    : 0
 
   const isActive = (href) => {
     if (href === '/') return pathname === '/'
@@ -50,7 +56,6 @@ const NavbarContent = () => {
               <h1 className="text-2xl font-heading font-extrabold tracking-tighter text-white sm:text-[28px]">
                 PRO<span className="text-[#FF7518]">FUEL.</span>
               </h1>
-
               <span className="mt-[-3px] text-[7px] font-semibold tracking-[3.5px] text-white/40 sm:text-[8px]">
                 BUILT FOR MORE
               </span>
@@ -75,7 +80,6 @@ const NavbarContent = () => {
                   }`}
                 >
                   {item.name}
-
                   <span
                     className={`absolute bottom-0 left-0 h-[2px] bg-[#FF7518] transition-all duration-300 ${
                       isActive(item.href)
@@ -116,7 +120,6 @@ const NavbarContent = () => {
               className="group hidden items-center gap-3 rounded-lg bg-[#FF7518] px-5 py-3 text-[10px] font-extrabold uppercase tracking-[1.3px] text-white transition-all duration-300 hover:bg-[#E96812] sm:flex"
             >
               Explore Store
-
               <FiArrowUpRight
                 size={15}
                 className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
