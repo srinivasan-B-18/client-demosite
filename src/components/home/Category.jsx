@@ -32,7 +32,7 @@ const Category = () => {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {category.map((item) => (
             <Link
-              href={`/shop?category=${item.id}`}
+              href={`/shop?category=${item.name}`}
               key={item.id}
               className="group relative h-64 overflow-hidden rounded-xl border border-white/10 bg-[#1c1c1c] sm:h-72"
             >
