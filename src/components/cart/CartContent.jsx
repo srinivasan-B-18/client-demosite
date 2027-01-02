@@ -65,7 +65,7 @@ const CartContent = () => {
       </div>
 
       <div className="col-span-2">
-        <CartPrice />
+        <CartPrice cart={cartItems} />
       </div>
 
     </div>

@@ -1,48 +1,48 @@
 
-import React from 'react'
+'use client'
+
+import { useRouter } from 'next/navigation'
 import { FaIndianRupeeSign } from 'react-icons/fa6'
 import { FiShield, FiArrowRight, FiTag, FiTruck } from 'react-icons/fi'
 
-const CartPrice = ({ cart }) => {
+const CartPrice = ({ cart = [] }) => {
+  const router = useRouter()
 
-  const subtotal = cart?.reduce(
-    (total, item) => total + (item.price * item.quantity), 0
-  ) || 0
+  const subtotal = cart.reduce(
+    (total, item) => total + (Number(item.price) || 0) * (Number(item.quantity) || 0),
+    0
+  )
 
-  const shipping = subtotal >= 2999 ? 0 : 99
-
+  const shipping = subtotal >= 2999 || subtotal === 0 ? 0 : 99
   const total = subtotal + shipping
+  const remaining = Math.max(2999 - subtotal, 0)
+  const progress = Math.min((subtotal / 2999) * 100, 100)
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
-      <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+      <div className="flex items-center justify-between border-b border-gray-100 pb-4">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">
-            Order Summary
-          </h2>
-          <p className="text-xs text-gray-400 mt-1">
-            Review your purchase
-          </p>
+          <h2 className="text-lg font-bold text-gray-900">Order Summary</h2>
+          <p className="mt-1 text-xs text-gray-400">Review your purchase</p>
         </div>
 
-        <span className="text-xs font-bold bg-orange-50 text-orange-600 px-3 py-1.5 rounded-full">
-          {cart?.length || 0} Items
+        <span className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-600">
+          {cart.length} Items
         </span>
       </div>
 
-      {/* Price Details */}
       <div className="space-y-4 py-5">
 
-        <div className="flex justify-between items-center text-sm">
+        <div className="flex items-center justify-between text-sm">
           <span className="text-gray-500">Subtotal</span>
           <span className="font-semibold text-gray-900">
             ₹{subtotal.toLocaleString('en-IN')}
           </span>
         </div>
 
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-gray-500 flex items-center gap-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className="flex items-center gap-2 text-gray-500">
             <FiTruck size={15} />
             Shipping
           </span>
@@ -52,41 +52,37 @@ const CartPrice = ({ cart }) => {
           </span>
         </div>
 
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-gray-500 flex items-center gap-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className="flex items-center gap-2 text-gray-500">
             <FiTag size={15} />
             Discount
           </span>
-          <span className="font-semibold text-green-600">
-            Applied at checkout
-          </span>
+          <span className="font-semibold text-green-600">Applied at checkout</span>
         </div>
 
       </div>
 
-      {/* Free Shipping */}
-      <div className="bg-orange-50 rounded-lg p-3 mb-5">
-        <p className="text-xs text-orange-700 font-medium leading-relaxed">
-          {shipping === 0
-            ? 'Congratulations! You unlocked free shipping.'
-            : `Add ₹${(2999 - subtotal).toLocaleString('en-IN')} more to unlock free shipping.`}
+      <div className="mb-5 rounded-lg bg-orange-50 p-3">
+        <p className="text-xs font-medium leading-relaxed text-orange-700">
+          {subtotal === 0
+            ? 'Add products to your cart.'
+            : shipping === 0
+              ? 'Congratulations! You unlocked free shipping.'
+              : `Add ₹${remaining.toLocaleString('en-IN')} more to unlock free shipping.`}
         </p>
 
-        <div className="w-full h-1.5 bg-orange-100 rounded-full mt-3 overflow-hidden">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-orange-100">
           <div
-            className="h-full bg-orange-500 rounded-full transition-all"
-            style={{ width: `${Math.min((subtotal / 2999) * 100, 100)}%` }}
+            className="h-full rounded-full bg-orange-500 transition-all duration-500"
+            style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      {/* Total */}
-      <div className="flex justify-between items-center border-t border-dashed border-gray-200 pt-5">
+      <div className="flex items-center justify-between border-t border-dashed border-gray-200 pt-5">
         <div>
-          <h3 className="text-sm font-bold text-gray-900">
-            Total Amount
-          </h3>
-          <p className="text-[10px] text-gray-400 mt-1">
+          <h3 className="text-sm font-bold text-gray-900">Total Amount</h3>
+          <p className="mt-1 text-[10px] text-gray-400">
             Inclusive of applicable charges
           </p>
         </div>
@@ -97,16 +93,16 @@ const CartPrice = ({ cart }) => {
         </p>
       </div>
 
-      {/* Checkout */}
       <button
-        disabled={!cart?.length}
-        className="w-full mt-6 flex items-center justify-center gap-2 bg-black text-white py-3.5 rounded-lg text-sm font-bold hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300"
+        disabled={!cart.length}
+        onClick={() => router.push('/checkout')}
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3.5 text-sm font-bold text-white transition-all duration-300 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Proceed To Checkout
         <FiArrowRight size={17} />
       </button>
 
-      <div className="flex items-center justify-center gap-2 mt-4 text-[10px] text-gray-400">
+      <div className="mt-4 flex items-center justify-center gap-2 text-[10px] text-gray-400">
         <FiShield size={14} />
         Secure and safe checkout
       </div>
