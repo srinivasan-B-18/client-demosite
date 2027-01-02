@@ -15,7 +15,7 @@ const ProductContent = ({ params }) => {
   }, [id, getProductById])
 
   if (!product) {
-    return <div>Loading product...</div>
+    return <div className='h-screen bg-white text-gray-600 flex items-center justify-center text-center'>Loading product...</div>
   }
 
   return (
