@@ -10,8 +10,9 @@ import {
   FiArrowUpRight,
   FiMenu,
   FiX,
+  FiShoppingBag,
+  FiCheck
 } from 'react-icons/fi'
-import { BiShoppingBag } from 'react-icons/bi'
 import { useAppContext } from '@/context/AppContext'
 
 const navItems = [
@@ -27,12 +28,7 @@ const NavbarContent = () => {
 
   const { cartItems } = useAppContext()
 
-  const cartCount = Array.isArray(cartItems)
-    ? cartItems.reduce(
-        (total, item) => total + (Number(item.quantity) || 1),
-        0
-      )
-    : 0
+  const cartCount = Array.isArray(cartItems) ? cartItems.length : 0
 
   const isActive = (href) => {
     if (href === '/') return pathname === '/'
@@ -103,15 +99,20 @@ const NavbarContent = () => {
 
             <Link
               href="/cart"
-              aria-label={`Cart with ${cartCount} items`}
+              aria-label={`Cart with ${cartCount} products`}
               className="relative text-white/60 transition-colors hover:text-[#FF7518]"
             >
-              <BiShoppingBag size={21} />
+              <FiShoppingBag size={22} />
 
               {cartCount > 0 && (
-                <span className="absolute -right-2.5 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF7518] px-1 text-[9px] font-extrabold text-white">
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -right-2.5 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF7518] px-1 text-[9px] font-extrabold text-white"
+                >
                   {cartCount > 99 ? '99+' : cartCount}
-                </span>
+                </motion.span>
               )}
             </Link>
 
@@ -178,7 +179,7 @@ const NavbarContent = () => {
                   className="mt-4 flex items-center justify-between rounded-lg border border-white/10 px-4 py-3.5 text-xs font-bold uppercase tracking-[1.5px] text-white"
                 >
                   <span className="flex items-center gap-3">
-                    <BiShoppingBag size={18} />
+                    <FiShoppingBag size={18} />
                     My Cart
                   </span>
                   <span className="text-[#FF7518]">{cartCount}</span>
