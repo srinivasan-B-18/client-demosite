@@ -17,6 +17,35 @@ export const AppContextProvider = ({ children }) => {
   const [products,setProducts] = useState(null);
   const [category,setCategory] = useState(null);
   const [product,setProduct] = useState(null);
+  const [cartItems,setCartItems] = useState(null);
+  const [initialized, setInitialized] = useState(false)
+
+  useEffect(() => {
+      const savedCart = localStorage.getItem('cartItems')
+
+      if (savedCart) {
+          try {
+              const parsedCart = JSON.parse(savedCart)
+
+              setCartItems(
+                  Array.isArray(parsedCart) ? parsedCart : []
+              )
+          } catch {
+              setCartItems([])
+          }
+      }
+
+      setInitialized(true)
+  }, [])
+
+  useEffect(() => {
+      if (!initialized) return
+
+      localStorage.setItem(
+          'cartItems',
+          JSON.stringify(cartItems)
+      )
+  }, [cartItems, initialized])
 
   const getProducts = async () => {
     const { error, data } = await supabase.from('products').select('*');
@@ -46,14 +75,87 @@ export const AppContextProvider = ({ children }) => {
       return null
     }
     setProduct(data)
+  };
+
+  const addToCart = (product, size, quantity = 1) => {
+
+    if (!product || !size) return
+
+    const sizeId = size.id ?? size.label
+    const qty = Math.max(1, Number(quantity) || 1)
+
+    const newItem = {
+      id: product.id,
+        productId: product.id,
+        name: product.name,
+        category: product.category,
+        sizeId: sizeId,
+        size: size.label,
+        price: Number(size.price),
+        oldPrice: Number(size.oldPrice || 0),
+        image: product.images?.[0] || '',
+        quantity: qty
+    }
+
+    setCartItems(prev => {
+      const cart = Array.isArray(prev) ? [...prev] : []
+
+      const existingItemIndex = cart.find(
+        item => item.productId === newItem.productId && item.sizeId === newItem.sizeId
+      );
+
+      if (existingItemIndex) {
+        return cart.map(item =>
+          item.productId === newItem.productId && item.sizeId === newItem.sizeId
+            ? { ...item, quantity: item.quantity + qty }
+            : item
+        )
+      }
+      return [...cart, newItem]
+    })
+      console.log(cartItems,'cartItems')
+
   }
+
+  const incQty = (id,size) => {
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.id === id && item.sizeId === size
+          ? { ...item, quantity: (item.quantity || 1) + 1 }
+          : item
+      )
+    )
+  }
+
+  const decQty = (id,size) => {
+    setCartItems((prev) => 
+    prev.map((item) =>
+      item.id === id && item.sizeId === size
+        ? { ...item, quantity: Math.max((item.quantity || 1) - 1, 1) }
+        : item
+    ))
+  };
+
+  const removeCart = (id,size) => {
+    setCartItems((prev) =>
+      prev.filter((item) => !(item.id === id && item.sizeId === size))
+    )
+  };
+
+  const clearCart = () => {
+    setCartItems([])
+  };
 
   useEffect(() => {
     getProducts();
     getCategory();
-  },[])
+  },[]);
 
-  const value = {products,category,getProductById,product}
+  const value = {
+    products,category,getProductById,product,
+    addToCart,incQty,decQty,removeCart,clearCart,
+    cartItems
+  };
 
   return (
     <AppContext.Provider value={value}>

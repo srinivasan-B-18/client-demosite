@@ -8,7 +8,6 @@ import { FiArrowUpRight } from 'react-icons/fi'
 
 const Category = () => {
   const { category } = useAppContext()
-  console.log(category)
 
   if (!category) return null
 

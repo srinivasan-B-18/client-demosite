@@ -11,7 +11,7 @@ import Link from 'next/link'
 const ProductCard = ({ product }) => {
   const price = product?.sizes?.[0]?.price
   const oldPrice = product?.sizes?.[0]?.oldPrice
-
+  
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

@@ -8,7 +8,7 @@ import ProductInformation from './ProductInformation'
 const ProductContent = ({ params }) => {
   const { id } = use(params)
 
-  const { getProductById, product } = useAppContext()
+  const { getProductById, product, addToCart } = useAppContext()
 
   useEffect(() => {
     getProductById(id)
@@ -24,7 +24,7 @@ const ProductContent = ({ params }) => {
             <ProductImages product={product}/>
         </div>
         <div>
-            <ProductInformation product={product}/>
+            <ProductInformation product={product} addToCart={addToCart}/>
         </div>
     </div>
   )

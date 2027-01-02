@@ -1,10 +1,10 @@
-
 import Image from 'next/image'
 import React from 'react'
 import { BiMinus, BiPlus, BiTrash } from 'react-icons/bi'
 import { FaIndianRupeeSign } from 'react-icons/fa6'
 
-const CartItem = ({ product }) => {
+const CartItem = ({ product, incQty, decQty, removeCart }) => {
+
   const size = product?.sizes?.[0]
 
   return (
@@ -12,9 +12,9 @@ const CartItem = ({ product }) => {
 
       {/* Product Image */}
       <div className="relative w-[85px] h-[95px] sm:w-[120px] sm:h-[125px] shrink-0 overflow-hidden rounded-lg bg-gray-50">
-        {product?.images?.[0] && (
+        {product?.image && (
           <Image
-            src={product.images[0]}
+            src={product.image}
             alt={product?.name || 'Product'}
             fill
             sizes="(max-width: 640px) 85px, 120px"
@@ -39,13 +39,14 @@ const CartItem = ({ product }) => {
             </h2>
 
             <p className="text-[10px] sm:text-xs text-gray-400 mt-1">
-              Size: <span className="font-semibold text-gray-700">{size?.label || 'N/A'}</span>
+              Size: <span className="font-semibold text-gray-700">{product.size}</span>
             </p>
           </div>
 
           <button
             className="shrink-0 p-1.5 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition"
             aria-label="Remove product"
+            onClick={() => removeCart(product.id,product.sizeId)}
           >
             <BiTrash size={17} />
           </button>
@@ -62,12 +63,12 @@ const CartItem = ({ product }) => {
 
             <div className="flex items-center text-base sm:text-lg font-extrabold text-gray-900">
               <FaIndianRupeeSign size={12} />
-              {Number(size?.price || 0).toLocaleString('en-IN')}
+              {product.price * product.quantity}  
             </div>
 
-            {size?.oldPrice > size?.price && (
+            {product.oldPrice > product.price && (
               <p className="text-[10px] text-gray-400 line-through">
-                ₹{Number(size.oldPrice).toLocaleString('en-IN')}
+                ₹{Number(product.oldPrice).toLocaleString('en-IN')}
               </p>
             )}
           </div>
@@ -78,17 +79,19 @@ const CartItem = ({ product }) => {
             <button
               className="w-7 sm:w-8 h-full flex items-center justify-center text-gray-500 hover:text-orange-600 hover:bg-orange-50 transition"
               aria-label="Decrease quantity"
+              onClick={() => decQty(product.id, product.sizeId)}
             >
               <BiMinus size={14} />
             </button>
 
             <span className="w-6 text-center text-xs font-bold text-gray-900">
-              1
+              {product.quantity}
             </span>
 
             <button
               className="w-7 sm:w-8 h-full flex items-center justify-center text-gray-500 hover:text-orange-600 hover:bg-orange-50 transition"
               aria-label="Increase quantity"
+              onClick={() => incQty(product.id, product.sizeId)}
             >
               <BiPlus size={14} />
             </button>
