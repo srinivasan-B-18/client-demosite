@@ -190,28 +190,25 @@ const ProductInformation = ({ product, addToCart }) => {
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          disabled={adding}
-          className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-lg px-5 text-sm font-bold text-white transition-all duration-300 disabled:opacity-60 ${
-            added
-              ? 'bg-green-600 hover:bg-green-700'
-              : 'bg-[#171717] hover:bg-[#333]'
-          }`}
-        >
-          {added ? (
-            <>
-              <FiCheck size={18} />
-              Added to Cart
-            </>
-          ) : (
-            <>
-              <FiShoppingCart size={17} />
-              {adding ? 'Adding...' : 'Add To Cart'}
-            </>
-          )}
-        </button>
+        <div className="flex-1">
+        {added ? (
+          <button
+            type="button"
+            className="w-full rounded-lg bg-green-600 p-3 font-semibold text-white"
+            disabled
+          >
+            Added to Cart ✓
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="flex w-full items-center justify-center rounded-lg bg-black p-3 font-semibold text-white transition hover:bg-gray-800"
+          >
+            Add to Cart
+          </button>
+        )}
+      </div>
       </div>
 
       {/* Buy Now */}

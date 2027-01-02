@@ -1,4 +1,3 @@
-
 'use client'
 
 import { Suspense, useState } from 'react'
@@ -25,7 +24,9 @@ const NavbarContent = () => {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
 
-  const { cartCount, isInitialized } = useAppContext()
+  const { cartItems } = useAppContext();
+
+  const cartCount = cartItems.length;
 
   const isActive = (href) => {
     if (href === '/') return pathname === '/'
@@ -103,7 +104,7 @@ const NavbarContent = () => {
             >
               <BiShoppingBag size={21} />
 
-              {isInitialized && cartCount > 0 && (
+              {cartCount > 0 && (
                 <span className="absolute -right-2.5 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF7518] px-1 text-[9px] font-extrabold text-white">
                   {cartCount > 99 ? '99+' : cartCount}
                 </span>
