@@ -194,17 +194,19 @@ const ProductInformation = ({ product, addToCart }) => {
         {added ? (
           <button
             type="button"
-            className="w-full rounded-lg bg-green-600 p-3 font-semibold text-white"
+            className="flex gap-2 w-full items-center justify-center rounded-lg bg-green-600 p-3 font-semibold text-white"
             disabled
           >
-            Added to Cart ✓
+            <FiCheck size={17} />
+            Added to Cart 
           </button>
         ) : (
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex w-full items-center justify-center rounded-lg bg-black p-3 font-semibold text-white transition hover:bg-gray-800"
+            className="flex gap-2 w-full items-center justify-center rounded-lg bg-black p-3 font-semibold text-white transition hover:bg-gray-800"
           >
+            <FiShoppingCart size={17}/>
             Add to Cart
           </button>
         )}
